@@ -38,15 +38,18 @@ jobs:
             rm -rf * && \
             cmake -DCMAKE_INSTALL_PREFIX=/usr/local ../ && \
             make -j 4 && make install
-          " 2>&1
+          " 2>&1 | tee build.log
       - name: Check for Annotations
         env:
           REPO: ${{github.repository}}
           RUN_ID: ${{job.check_run_id}}
           GH_TOKEN: ${{ github.token }}
         run: |
-          has_annotations="$(gh api -H "Accept: application/vnd.github+json" "/repos/$REPO/check-runs/$RUN_ID/annotations" --paginate | jq -s 'length > 0')"
-          echo $has_annotations
-          if [[ "$has_annotations" = "true" ]]; then
-            gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body "You need to check annotations under the \"CompileTest\" check"
+          # has_annotations="$(gh api -H "Accept: application/vnd.github+json" "/repos/$REPO/check-runs/$RUN_ID/annotations" --paginate | jq -s 'length > 0')"
+          # echo $has_annotations
+
+          num_warnings = $(grep -E -c "^/opt/(.+):(\\d+):(\\d+):\\s(warning):\\s(.+)" || true)
+          num_errors = $(grep -E -c "^/opt/(.+):(\\d+):(\\d+):\\s(error):\\s(.+)" || true)
+          if [[ "$num_warnings" = "true" ]]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body "Compiling resulted in $num_warnings warnings and $num_errors errors. Please see the \"Compile Test\" check"
           fi
