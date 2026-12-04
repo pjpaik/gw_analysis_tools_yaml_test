@@ -48,8 +48,8 @@ jobs:
           # has_annotations="$(gh api -H "Accept: application/vnd.github+json" "/repos/$REPO/check-runs/$RUN_ID/annotations" --paginate | jq -s 'length > 0')"
           # echo $has_annotations
 
-          num_warnings = $(grep -E -c "^/opt/(.+):(\\d+):(\\d+):\\s(warning):\\s(.+)" || true)
-          num_errors = $(grep -E -c "^/opt/(.+):(\\d+):(\\d+):\\s(error):\\s(.+)" || true)
+          num_warnings=$(grep -E -c "^/opt/(.+):(\\d+):(\\d+):\\s(warning):\\s(.+)" || true)
+          num_errors=$(grep -E -c "^/opt/(.+):(\\d+):(\\d+):\\s(error):\\s(.+)" || true)
           if [[ "$num_warnings" = "true" ]]; then
             gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body "Compiling resulted in $num_warnings warnings and $num_errors errors. Please see the \"Compile Test\" check"
           fi
