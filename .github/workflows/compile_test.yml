@@ -48,10 +48,8 @@ jobs:
         run: |
 
           num_warnings=$(grep -E -c "^/opt/.+:[0-9]+:[0-9]+: +warning:+ (.+)" build.log || true)
-          num_errors=$(grep -E -c "^^/opt/.+:[0-9]+:[0-9]+: +error:+ (.+)" build.log || true)
           echo "Warnings: $num_warnings"
-          echo "Errors: $num_errors" # if we even get here if theres a error it probably dies before this actually maybe not idk
 
           if [[ $num_warnings > 0 ]]; then
-            gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body "Compiling resulted in $num_warnings warnings and $num_errors errors. Please see the \"Compile Test\" check"
+            gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body "Compiling resulted in $num_warnings warnings. Please see the \"Compile Test\" check"
           fi

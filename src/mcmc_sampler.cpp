@@ -348,8 +348,7 @@ private:
 	{
 		for(auto i =0u; i<numThreads-numSwpSWPThreads-numSwpSWPPThreads; i++)
 		{
-			mThreads.emplace_back([=]{
-				errorasdfaoisdjfaosidfj
+			mThreads.emplace_back([=, this]{
 				while(true)
 				{
 					int j;
